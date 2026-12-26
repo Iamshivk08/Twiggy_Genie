@@ -1,127 +1,179 @@
-# 🍃 TWIGGY GENIE
-### AI-Powered Food Delivery Ecosystem
+# 🍃 Twiggy Genie
 
-**An intelligent food discovery and ordering platform combining AI assistance, personalized food recommendations, restaurant discovery, cart management, and online payment integration.**
+### AI-Powered Food Discovery & Delivery Ecosystem
 
-<p align="center">
-  <a href="https://github.com/Iamshivk08/Twiggy_Genie">GitHub Repository</a> ·
-  <a href="http://127.0.0.1:8000/docs">Local API Documentation</a>
-</p>
+\<p align="center">
+&#x20; \<img src="assets/twiggy-genie-showcase.png" alt="Twiggy Genie Project Showcase" width="100%" />
+\</p>
+
+\<p align="center">
+&#x20; \<strong>Good Food. Good Mood. Your Next Favourite Meal Is Here.\</strong>
+\</p>
+
+\<p align="center">
+&#x20; An intelligent food discovery and ordering platform combining AI assistance, personalized recommendations, restaurant discovery, cart management, and secure online payments.
+\</p>
+
+\<p align="center">
+&#x20; \<a href="[https://github.com/Iamshivk08/Twiggy_Genie](https://github.com/Iamshivk08/Twiggy_Genie)">
+&#x20;   \<img src="[https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge\&logo=github)" />
+&#x20; \</a>
+&#x20; \<a href="[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)">
+&#x20;   \<img src="[https://img.shields.io/badge/API-Swagger%20Docs-85EA2D?style=for-the-badge&logo=swagger&logoColor=black](https://img.shields.io/badge/API-Swagger%20Docs-85EA2D?style=for-the-badge\&logo=swagger\&logoColor=black)" />
+&#x20; \</a>
+&#x20; \<img src="[https://img.shields.io/badge/Project-AI%20Powered-16A34A?style=for-the-badge](https://img.shields.io/badge/Project-AI%20Powered-16A34A?style=for-the-badge)" />
+&#x20; \<img src="[https://img.shields.io/badge/Status-Active%20Development-22C55E?style=for-the-badge](https://img.shields.io/badge/Status-Active%20Development-22C55E?style=for-the-badge)" />
+\</p>
 
 ---
 
-## 🚀 Project Overview
+## 🌿 About The Project
 
-Twiggy Genie is a full-stack food delivery application designed to make food discovery and ordering more interactive and personalized.
+**Twiggy Genie** is a full-stack, AI-powered food discovery and delivery application designed to make finding and ordering food smarter, easier, and more personalized.
 
-The platform combines a React frontend with a Python FastAPI backend. It includes an AI-powered food assistant, restaurant and dish discovery, dietary and budget-based recommendations, cart and order workflows, and Razorpay payment integration.
+The platform combines a modern React frontend with a Python FastAPI backend, integrating Google's Gemini AI for conversational food assistance and personalized food recommendations.
 
-The project focuses on building a practical application with separate frontend, backend, datasets, and MCP server components.
+From exploring restaurants and discovering dishes to managing shopping carts and completing payments, Twiggy Genie brings the complete food ordering experience into one ecosystem.
 
-## ✨ Key Features
+### ✨ What Makes Twiggy Genie Special?
 
-### 🤖 AI Food Assistant
-- Gemini API integration for conversational food assistance.
-- Food-related questions and recommendations.
-- A dedicated Genie chat interface.
+- 🤖 AI-powered conversational food assistant.
+- 🍽️ Restaurant and food discovery.
+- 🎯 Personalized food recommendations.
+- 🥗 Dietary preference and allergen-aware filtering.
+- 🛒 Shopping cart and order management.
+- 💳 Razorpay payment integration.
+- 🔌 Separate Model Context Protocol (MCP) server structure.
 
-### 🍽️ Food and Restaurant Discovery
-- Restaurant and dish discovery.
-- Food catalogue backed by structured datasets.
-- Food information including price, rating, dietary type, and allergens.
+---
 
-### 🎯 Personalized Recommendations
+## 🚀 Key Features
+
+### 🤖 1. Genie AI – Your Personal Food Assistant
+
+- Google Gemini API integration.
+- Conversational food recommendations.
+- Food-related questions and assistance.
+- Dedicated AI-powered chat interface.
+- Interactive food discovery experience.
+
+### 🍽️ 2. Restaurant & Food Discovery
+
+- Explore restaurants and food categories.
+- Browse a structured food catalogue.
+- View dish prices and ratings.
+- Discover vegetarian and non-vegetarian options.
+- Access food information and allergen details.
+
+### 🎯 3. Smart Food Recommendations
+
 - Dietary preference filtering.
-- Budget-based dish filtering.
+- Budget-based food recommendations.
 - Allergen-aware filtering.
-- Higher-rated matching dishes prioritized.
+- Rating-based dish prioritization.
+- Personalized food discovery.
 
-### 🛒 Cart and Ordering
-- User registration and login.
+### 🛒 4. Cart & Order Management
+
+- User registration and authentication.
 - Add and manage cart items.
-- Order creation and order workflow.
-- Backend API integration.
+- Order creation and management.
+- Frontend-to-backend API integration.
 
-### 💳 Payment Integration
-- Razorpay payment gateway integration.
-- Payment order creation and verification endpoints.
-- Test-mode integration for development.
+### 💳 5. Secure Payment Integration
 
-### 🔌 MCP Server Structure
+- Razorpay payment gateway.
+- Payment order creation.
+- Backend payment verification.
+- Test-mode payment integration.
+
+### 🔌 6. MCP Server Architecture
+
 - Separate `mcp_server/` directory.
-- Dedicated server and tools structure.
-- MCP SDK setup.
-- Tool implementation and integration are being developed separately from the main FastAPI application.
+- MCP SDK integration structure.
+- Dedicated server and tools organization.
+- Independent development of MCP tools.
 
 ---
 
-## 🖥️ Project Demo
+## 🛠️ Technology Stack
 
-**Screen recording:** Twiggy Genie application walkthrough.
+### Frontend
 
-The recording demonstrates the application interface, authentication screen, food discovery homepage, Genie assistant interface, cart workflow, checkout screen, and backend API activity.
+\<p>
+&#x20; \<img src="[https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB](https://img.shields.io/badge/React-20232A?style=for-the-badge\&logo=react\&logoColor=61DAFB)" />
+&#x20; \<img src="[https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge\&logo=javascript\&logoColor=black)" />
+&#x20; \<img src="[https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge\&logo=vite\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge\&logo=tailwindcss\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/Framer_Motion-0055FF?style=for-the-badge&logo=framer&logoColor=white](https://img.shields.io/badge/Framer_Motion-0055FF?style=for-the-badge\&logo=framer\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/Lucide_Icons-F56565?style=for-the-badge](https://img.shields.io/badge/Lucide_Icons-F56565?style=for-the-badge)" />
+&#x20; \<img src="[https://img.shields.io/badge/Axios-671DDF?style=for-the-badge&logo=axios&logoColor=white](https://img.shields.io/badge/Axios-671DDF?style=for-the-badge\&logo=axios\&logoColor=white)" />
+\</p>
 
-After adding the recording to the repository, use this link:
+### Backend
 
-[▶ Watch Twiggy Genie Demo](assets/twiggy-genie-demo.mp4)
+\<p>
+&#x20; \<img src="[https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white](https://img.shields.io/badge/Python-3776AB?style=for-the-badge\&logo=python\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge\&logo=fastapi\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge](https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge)" />
+&#x20; \<img src="[https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge\&logo=sqlite\&logoColor=white)" />
+\</p>
 
-> Place the supplied screen recording inside the repository's `assets/` directory using the filename `twiggy-genie-demo.mp4`.
+### AI & Integrations
+
+\<p>
+&#x20; \<img src="[https://img.shields.io/badge/Google_Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white](https://img.shields.io/badge/Google_Gemini-8E75B2?style=for-the-badge\&logo=googlegemini\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/Razorpay-0C2451?style=for-the-badge&logo=razorpay&logoColor=white](https://img.shields.io/badge/Razorpay-0C2451?style=for-the-badge\&logo=razorpay\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/MCP-Model_Context_Protocol-6C47FF?style=for-the-badge](https://img.shields.io/badge/MCP-Model_Context_Protocol-6C47FF?style=for-the-badge)" />
+\</p>
+
+### Development Tools
+
+\<p>
+&#x20; \<img src="[https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white](https://img.shields.io/badge/Git-F05032?style=for-the-badge\&logo=git\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white](https://img.shields.io/badge/GitHub-181717?style=for-the-badge\&logo=github\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge\&logo=swagger\&logoColor=black)" />
+&#x20; \<img src="[https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white](https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge\&logo=visualstudiocode\&logoColor=white)" />
+\</p>
 
 ---
 
 ## 🏗️ System Architecture
 
 ```text
-                 USER
-                   |
-                   v
-          REACT + VITE FRONTEND
-                   |
-                AXIOS API
-                   |
-                   v
-           FASTAPI BACKEND
-                   |
-       +-----------+-----------+
-       |           |           |
-       v           v           v
-   AUTH API     FOOD APIs   ORDER APIs
-       |           |           |
-       +-----------+-----------+
-                   |
-                   v
-             DATABASE
-                   |
-       +-----------+-----------+
-       |                       |
-       v                       v
-  GEMINI AI              RAZORPAY
-  ASSISTANT              PAYMENTS
+                      USER
+                        |
+                        v
+                 REACT + VITE
+                    FRONTEND
+                        |
+                        v
+                   AXIOS API
+                        |
+                        v
+                 FASTAPI BACKEND
+                        |
+          +-------------+-------------+
+          |             |             |
+          v             v             v
+       AUTH API      FOOD API     ORDER API
+          |             |             |
+          +-------------+-------------+
+                        |
+                        v
+                     DATABASE
+                        |
+              +---------+---------+
+              |                   |
+              v                   v
+          GEMINI AI            RAZORPAY
+          ASSISTANT            PAYMENTS
 
-           SEPARATE MCP SERVER
-             mcp_server/
-                   |
-             MCP TOOLS
+               SEPARATE MCP SERVER
+                     |
+                     v
+                  MCP TOOLS
 ```
-
----
-
-## 🧰 Technology Stack
-
-| Component | Technologies |
-|---|---|
-| Frontend | React, JavaScript, Vite |
-| Styling | Tailwind CSS |
-| Animations | Framer Motion |
-| Icons | Lucide React |
-| API communication | Axios |
-| Backend | Python, FastAPI |
-| Database layer | SQLAlchemy |
-| Database | SQLite by default; configurable through `DATABASE_URL` |
-| AI integration | Google Gemini API |
-| Payment gateway | Razorpay |
-| API documentation | Swagger UI, ReDoc |
-| MCP | Model Context Protocol Python SDK |
 
 ---
 
@@ -145,7 +197,6 @@ Twiggy-Genie/
 │   │   ├── services/
 │   │   ├── database.py
 │   │   └── main.py
-│   │
 │   └── __init__.py
 │
 ├── frontend/
@@ -169,6 +220,7 @@ Twiggy-Genie/
 │   └── restaurants.json
 │
 ├── assets/
+│   ├── twiggy-genie-showcase.png
 │   └── twiggy-genie-demo.mp4
 │
 ├── requirements.txt
@@ -179,49 +231,47 @@ Twiggy-Genie/
 
 ---
 
-## ⚙️ Prerequisites
+## ⚙️ Installation & Setup
 
-Install the following before running the project:
+### Prerequisites
 
-- Python 3.10 or later, compatible with the installed dependencies.
-- Node.js and npm.
-- Git.
-- A Google Gemini API key.
-- Razorpay test credentials for payment testing.
+- Python 3.10+
+- Node.js and npm
+- Git
+- Google Gemini API key
+- Razorpay test credentials
 
----
-
-## 🔧 Installation and Setup
-
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Iamshivk08/Twiggy_Genie.git
+
 cd Twiggy_Genie
 ```
 
-### 2. Configure the backend
+### 2. Backend Setup
 
-Create and activate a Python virtual environment.
+Create a virtual environment:
 
-**Windows PowerShell:**
-
-```powershell
+```bash
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+
+.venv\Scripts\activate
 ```
 
-Install backend dependencies:
+Install dependencies:
 
-```powershell
+```bash
 python -m pip install --upgrade pip
+
 pip install -r requirements.txt
+
 pip install google-genai
 ```
 
-### 3. Configure environment variables
+### 3. Environment Configuration
 
-Create a `.env` file in the project root using `.env.example`.
+Create a `.env` file in the project root.
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
@@ -231,152 +281,164 @@ RAZORPAY_KEY_SECRET=your_razorpay_test_secret
 
 JWT_SECRET_KEY=your_secure_random_secret
 
-# Optional: defaults to SQLite
 DATABASE_URL=sqlite:///./twiggy.db
 ```
 
-**Security:** Never commit `.env`, API keys, payment secrets, or private credentials to GitHub.
+**Security Note:** Never upload your `.env` file, API keys, payment credentials, or private secrets to GitHub.
 
-### 4. Start the FastAPI backend
+### 4. Run FastAPI Backend
 
-From the project root:
-
-```powershell
+```bash
 python -m uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Backend:
+Backend URL:
 
-```text
-http://127.0.0.1:8000
-```
+`http://127.0.0.1:8000`
 
-Swagger API documentation:
+Swagger Documentation:
 
-```text
-http://127.0.0.1:8000/docs
-```
+`http://127.0.0.1:8000/docs`
 
 ReDoc:
 
-```text
-http://127.0.0.1:8000/redoc
-```
+`http://127.0.0.1:8000/redoc`
 
-Health check:
-
-```text
-http://127.0.0.1:8000/health
-```
-
-### 5. Start the React frontend
+### 5. Run React Frontend
 
 Open another terminal:
 
-```powershell
+```bash
 cd frontend
+
 npm install
+
 npm run dev
 ```
 
-Frontend:
+Frontend URL:
 
-```text
-http://localhost:5173
-```
+`http://localhost:5173`
 
 ---
 
 ## 🔌 Backend API Modules
 
-| Module | Responsibility |
-|---|---|
-| Authentication | Registration, login, user authentication |
-| Dishes | Food catalogue and dish information |
-| Restaurants | Restaurant information |
-| Cart | Cart operations |
-| Orders | Order management |
-| Recommendations | Personalized dish filtering |
-| Chat | AI food assistant |
-| Payments | Razorpay payment workflows |
-
-For available endpoints and request schemas, use the Swagger documentation.
+| API Module      | Description                     |
+| --------------- | ------------------------------- |
+| Authentication  | Registration and login          |
+| Dishes          | Food catalogue and dish details |
+| Restaurants     | Restaurant discovery            |
+| Cart            | Shopping cart operations        |
+| Orders          | Order creation and management   |
+| Recommendations | Personalized food filtering     |
+| Chat            | Gemini AI assistant             |
+| Payments        | Razorpay integration            |
 
 ---
 
-## 🧠 Recommendation Logic
+## 🧠 Recommendation Engine
 
-The recommendation service considers:
+Twiggy Genie uses multiple parameters to improve food discovery.
 
-1. Dietary preference.
-2. User budget.
-3. Allergen restrictions.
-4. Dish ratings.
+| Parameter          | Purpose                                  |
+| ------------------ | ---------------------------------------- |
+| Dietary Preference | Matches food preferences                 |
+| Budget             | Filters dishes by price                  |
+| Allergens          | Helps exclude restricted ingredients     |
+| Ratings            | Prioritizes higher-rated matching dishes |
 
-Matching dishes are filtered and sorted by rating.
+The recommendation service filters matching dishes and sorts them by rating.
+
+---
+
+## 🎬 Project Demo
+
+Explore the Twiggy Genie application through a screen recording.
+
+**Demo includes:**
+
+- Authentication interface.
+- Food discovery homepage.
+- Restaurant listings.
+- Genie AI assistant.
+- Cart management.
+- Checkout workflow.
+- Backend API integration.
+
+\<p align="center">
+&#x20; \<a href="assets/twiggy-genie-demo.mp4">
+&#x20;   \<img src="[https://img.shields.io/badge/▶\_WATCH_PROJECT_DEMO-16A34A?style=for-the-badge&logo=youtube&logoColor=white](https://img.shields.io/badge/▶_WATCH_PROJECT_DEMO-16A34A?style=for-the-badge\&logo=youtube\&logoColor=white)" />
+&#x20; \</a>
+\</p>
+
+Add your recording to the `assets/` directory as `twiggy-genie-demo.mp4`.
+
+---
 
 ## 🔐 Security Considerations
 
-- Store credentials in environment variables.
-- Never expose payment secrets in frontend code.
-- Keep `.env`, local databases, virtual environments, and dependency folders out of Git.
-- Validate payment verification on the backend.
-- Use secure authentication and deployment settings.
+- Environment-based credential management.
+- Backend-side payment verification.
+- Secure authentication practices.
+- No exposure of payment secrets in frontend code.
+- Proper CORS configuration.
+- Sensitive files excluded through `.gitignore`.
 
 ---
 
 ## ☁️ Deployment Architecture
 
-The intended deployment architecture is:
+| Component           | Deployment Option  |
+| ------------------- | ------------------ |
+| React Frontend      | Vercel             |
+| FastAPI Backend     | Render             |
+| Production Database | Managed PostgreSQL |
+| AI Integration      | Google Gemini API  |
+| Payment Gateway     | Razorpay           |
 
-| Service | Deployment option |
-|---|---|
-| React frontend | Vercel |
-| FastAPI backend | Render or another Python hosting platform |
-| Production database | Managed PostgreSQL |
-| AI service | Gemini API |
-| Payments | Razorpay |
-
-Production deployment requires configuring the frontend API URL, backend CORS origins, environment variables, and persistent database storage.
-
-**Live deployment URL:** To be added after deployment.
+**Live Deployment:** Coming soon.
 
 ---
 
-## 🧪 Project Testing
+## 🧪 Testing Checklist
 
-The screen recording demonstrates the frontend and backend workflow. Before production release, test:
-
-- Registration and login.
-- Restaurant and dish loading.
-- AI assistant responses.
-- Recommendation filtering.
-- Cart operations.
-- Order creation and status.
-- Razorpay test payments and verification.
-- Frontend-to-backend communication.
+- [ ] User registration and login.
+- [ ] Restaurant and dish loading.
+- [ ] Gemini AI assistant responses.
+- [ ] Personalized recommendation filtering.
+- [ ] Cart operations.
+- [ ] Order creation.
+- [ ] Razorpay test payments.
+- [ ] Payment verification.
+- [ ] Frontend and backend communication.
 
 ---
 
 ## 🎯 Project Objective
 
-Twiggy Genie explores how AI assistance and full-stack application development can improve the digital food ordering experience.
+Twiggy Genie demonstrates how modern full-stack development and generative AI can work together to create a smarter food ordering experience.
 
-The project brings together frontend engineering, backend API development, database integration, AI service integration, payment workflows, and a separate MCP server structure.
+The project combines frontend engineering, backend API development, database management, AI integration, payment processing, and MCP architecture into a single ecosystem.
 
 ---
 
 ## 👨‍💻 Developer
 
-**Bala Siva**
+\<p align="center">   \<strong>BALA SIVA\</strong> \</p>
 
-- GitHub: https://github.com/Iamshivk08
-- LinkedIn: https://www.linkedin.com/in/bala-siva-katam-779129314
+\<p align="center">   \<a href="[https://github.com/Iamshivk08](https://github.com/Iamshivk08)">     \<img src="[https://img.shields.io/badge/GitHub-Iamshivk08-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-Iamshivk08-181717?style=for-the-badge\&logo=github)" />   \</a>   \<a href="[https://www.linkedin.com/in/bala-siva-katam-779129314](https://www.linkedin.com/in/bala-siva-katam-779129314)">     \<img src="[https://img.shields.io/badge/LinkedIn-Bala_Siva-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white](https://img.shields.io/badge/LinkedIn-Bala_Siva-0A66C2?style=for-the-badge\&logo=linkedin\&logoColor=white)" />   \</a> \</p>
 
 ---
 
 ## 📌 Project Status
 
-The core application and demonstrated workflows are under active development. The MCP server is maintained as a separate component, and production deployment and end-to-end verification remain important next steps.
+**Currently in Active Development**
 
-**Built with curiosity, engineering, and a focus on practical AI-powered experiences.**
+The core application and demonstrated workflows are under development. MCP integration, production deployment, and comprehensive end-to-end verification remain ongoing improvements.
+
+\<p align="center">   \<strong>🍃 Built with curiosity, creativity, and a passion for AI-powered experiences.\</strong> \</p>
+
+\<p align="center">
+&#x20; \<em>Twiggy Genie — Good Food. Good Mood. ✨\</em>
+\</p>
