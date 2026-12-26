@@ -3,7 +3,7 @@
 ### AI-Powered Food Discovery & Delivery Ecosystem
 
 <p align="center">
-  <img src="assets/twiggy-genie-showcase.png" width="100%" alt="Twiggy Genie Project Showcase"/>
+  <img src="https://raw.githubusercontent.com/Iamshivk08/Twiggy_Genie/main/twiggy-genie-showcase.png" width="100%" alt="Twiggy Genie Showcase">
 </p>
 
 <p align="center">
