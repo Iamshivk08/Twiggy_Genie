@@ -73,3 +73,5 @@ uvicorn==0.55.0
 
 # Razorpay payment gateway SDK
 razorpay==1.4.2
+
+google-genai
