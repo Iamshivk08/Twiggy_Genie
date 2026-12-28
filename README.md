@@ -1,28 +1,28 @@
+
 # 🍃 Twiggy Genie
 
 ### AI-Powered Food Discovery & Delivery Ecosystem
 
 <p align="center">
   <a href="https://github.com/Iamshivk08/Twiggy_Genie">
-    <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository"/>
+    <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/>
   </a>
   <img src="https://img.shields.io/badge/AI-Powered-16A34A?style=for-the-badge" alt="AI Powered"/>
-  <img src="https://img.shields.io/badge/Status-Active_Development-22C55E?style=for-the-badge" alt="Active Development"/>
+  <img src="https://img.shields.io/badge/Status-Active_Development-22C55E?style=for-the-badge" alt="Development Status"/>
   <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="MIT License"/>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Iamshivk08/Twiggy_Genie/main/twiggy-genie-showcase.png" width="100%" alt="Twiggy Genie Showcase">
+  An intelligent food discovery and ordering platform combining AI assistance, personalized recommendations, restaurant discovery, cart management, and online payments.
+</p>
+
+<p align="center">
+  <img src="assets/twiggy-genie-showcase.png" width="100%" alt="Twiggy Genie Showcase"/>
 </p>
 
 <p align="center">
   <strong>GOOD FOOD. GOOD MOOD. YOUR NEXT FAVOURITE MEAL IS HERE.</strong>
 </p>
-
-<p align="center">
-  An intelligent food discovery and ordering platform combining AI assistance, personalized recommendations, restaurant discovery, cart management, and secure online payments.
-</p>
-
 
 ---
 
@@ -63,6 +63,7 @@ The project also includes a separate **Model Context Protocol (MCP) server direc
 
 </td>
 </tr>
+
 <tr>
 <td width="50%" valign="top">
 
@@ -85,6 +86,7 @@ The project also includes a separate **Model Context Protocol (MCP) server direc
 
 </td>
 </tr>
+
 <tr>
 <td width="50%" valign="top">
 
@@ -138,13 +140,13 @@ The project also includes a separate **Model Context Protocol (MCP) server direc
 <p align="center">
   <img src="https://img.shields.io/badge/Google_Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini"/>
   <img src="https://img.shields.io/badge/Razorpay-0C2451?style=for-the-badge&logo=razorpay&logoColor=white" alt="Razorpay"/>
-  <img src="https://img.shields.io/badge/MCP-Model_Context_Protocol-6C47FF?style=for-the-badge" alt="Model Context Protocol"/>
+  <img src="https://img.shields.io/badge/MCP-Model_Context_Protocol-6C47FF?style=for-the-badge" alt="MCP"/>
 </p>
 
 ### 🗄️ Data & Storage
 
 <p align="center">
-  <img src="https://img.shields.io/badge/CSV_Datasets-217346?style=for-the-badge&logo=microsoftexcel&logoColor=white" alt="CSV Datasets"/>
+  <img src="https://img.shields.io/badge/CSV_Datasets-217346?style=for-the-badge&logo=microsoftexcel&logoColor=white" alt="CSV"/>
   <img src="https://img.shields.io/badge/JSON-000000?style=for-the-badge&logo=json&logoColor=white" alt="JSON"/>
 </p>
 
@@ -165,36 +167,36 @@ The project also includes a separate **Model Context Protocol (MCP) server direc
                          USER
                            |
                            v
-                    REACT + VITE
-                      FRONTEND
+                     REACT + VITE
+                       FRONTEND
                            |
                            v
-                      AXIOS API
+                       AXIOS API
                            |
                            v
-                    FASTAPI BACKEND
+                     FASTAPI BACKEND
                            |
-          +----------------+----------------+
-          |                |                |
-          v                v                v
-       AUTH API         FOOD API         ORDER API
-          |                |                |
-          +----------------+----------------+
+           +---------------+---------------+
+           |               |               |
+           v               v               v
+        AUTH API        FOOD API        ORDER API
+           |               |               |
+           +---------------+---------------+
                            |
                            v
                         DATABASE
 
-          +----------------+----------------+
-          |                                 |
-          v                                 v
-      GEMINI AI                         RAZORPAY
-     AI ASSISTANT                       PAYMENTS
+           +---------------+---------------+
+           |                               |
+           v                               v
+        GEMINI AI                      RAZORPAY
+       AI ASSISTANT                    PAYMENTS
 
 
-                SEPARATE MCP SERVER
-                         |
-                         v
-                    MCP TOOLS
+                 SEPARATE MCP SERVER
+                           |
+                           v
+                       MCP TOOLS
 ```
 
 The frontend communicates with the FastAPI backend through API requests. The backend handles application operations, data access, AI integration, and payment workflows.
@@ -204,8 +206,6 @@ The MCP server is maintained in its own directory as a separate component for in
 ---
 
 ## 📸 Application Screenshots
-
-The following screenshots illustrate the main application experience.
 
 ### 1. 🔐 User Authentication
 
@@ -348,7 +348,7 @@ python -m venv .venv
 
 Install backend dependencies:
 
-```bash
+```powershell
 python -m pip install --upgrade pip
 
 pip install -r requirements.txt
@@ -379,7 +379,7 @@ Never commit your `.env` file, API keys, payment secrets, or private credentials
 
 From the project root:
 
-```bash
+```powershell
 python -m uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
@@ -403,7 +403,7 @@ OpenAPI schema:
 
 Open another terminal:
 
-```bash
+```powershell
 cd frontend
 
 npm install
