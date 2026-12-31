@@ -9,14 +9,25 @@ DATABASE_URL = os.getenv(
     "sqlite:///./twiggy.db"
 )
 
-connect_args = {}
+engine_options = {
+    "pool_pre_ping": True,
+    "pool_recycle": 300,
+}
 
 if DATABASE_URL.startswith("sqlite"):
-    connect_args = {"check_same_thread": False}
+    engine_options["connect_args"] = {
+        "check_same_thread": False
+    }
+else:
+    engine_options.update({
+        "pool_size": 5,
+        "max_overflow": 10,
+        "pool_timeout": 30,
+    })
 
 engine = create_engine(
     DATABASE_URL,
-    connect_args=connect_args
+    **engine_options
 )
 
 SessionLocal = sessionmaker(
@@ -30,7 +41,6 @@ Base = declarative_base()
 
 def get_db():
     db = SessionLocal()
-
     try:
         yield db
     finally:
