@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 from sqlalchemy.orm import Session
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import SQLAlchemyError, OperationalError
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -29,10 +29,12 @@ from backend.app.models.user import User
 
 BASE_DIR = Path(__file__).resolve().parents[3]
 
+# Do not overwrite Render production environment variables
 load_dotenv(
     BASE_DIR / ".env",
-    override=True
+    override=False
 )
+
 
 # ==========================================
 # INITIALIZE ROUTER
@@ -52,8 +54,7 @@ SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 
 if not SECRET_KEY:
     raise RuntimeError(
-        "JWT_SECRET_KEY environment variable is missing. "
-        "Check the .env file in the project root."
+        "JWT_SECRET_KEY environment variable is missing."
     )
 
 ALGORITHM = "HS256"
@@ -117,13 +118,11 @@ def create_access_token(user_id: int) -> str:
         "exp": expire
     }
 
-    access_token = jwt.encode(
+    return jwt.encode(
         payload,
         SECRET_KEY,
         algorithm=ALGORITHM
     )
-
-    return access_token
 
 
 # ==========================================
@@ -139,29 +138,29 @@ def register(
     db: Session = Depends(get_db)
 ):
 
-    existing_user = db.query(User).filter(
-        User.email == data.email
-    ).first()
+    try:
+        existing_user = db.query(User).filter(
+            User.email == data.email
+        ).first()
 
-    if existing_user:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Email already registered"
+        if existing_user:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Email already registered"
+            )
+
+        user = User(
+            name=data.name,
+            email=data.email,
+            address=data.address,
+            diet=data.diet,
+            allergens=data.allergens,
+            city=data.city,
+            budget=data.budget,
+            password_hash=hash_password(data.password),
+            token_hash=""
         )
 
-    user = User(
-        name=data.name,
-        email=data.email,
-        address=data.address,
-        diet=data.diet,
-        allergens=data.allergens,
-        city=data.city,
-        budget=data.budget,
-        password_hash=hash_password(data.password),
-        token_hash=hash_token(secrets.token_urlsafe(32))
-    )
-
-    try:
         db.add(user)
         db.flush()
 
@@ -172,27 +171,44 @@ def register(
         db.commit()
         db.refresh(user)
 
-    except SQLAlchemyError:
-        db.rollback()
+        return {
+            "message": "Registration successful",
+            "user": {
+                "id": user.id,
+                "name": user.name,
+                "email": user.email,
+                "diet": user.diet,
+                "city": user.city,
+                "budget": user.budget
+            },
+            "access_token": access_token,
+            "token_type": "bearer"
+        }
 
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except OperationalError:
+        db.rollback()
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Registration failed due to a database error"
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database connection unavailable. Please try again."
         )
 
-    return {
-        "message": "Registration successful",
-        "user": {
-            "id": user.id,
-            "name": user.name,
-            "email": user.email,
-            "diet": user.diet,
-            "city": user.city,
-            "budget": user.budget
-        },
-        "access_token": access_token,
-        "token_type": "bearer"
-    }
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Registration failed due to a database error."
+        )
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Registration failed."
+        )
 
 
 # ==========================================
@@ -205,51 +221,61 @@ def login(
     db: Session = Depends(get_db)
 ):
 
-    user = db.query(User).filter(
-        User.email == data.email
-    ).first()
-
-    if (
-        not user
-        or not user.password_hash
-        or not verify_password(
-            data.password,
-            user.password_hash
-        )
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password"
-        )
-
-    access_token = create_access_token(user.id)
-
-    user.token_hash = hash_token(access_token)
-
     try:
+        user = db.query(User).filter(
+            User.email == data.email
+        ).first()
+
+        if (
+            not user
+            or not user.password_hash
+            or not verify_password(
+                data.password,
+                user.password_hash
+            )
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid email or password"
+            )
+
+        access_token = create_access_token(user.id)
+
+        user.token_hash = hash_token(access_token)
+
         db.commit()
+
+        return {
+            "message": "Login successful",
+            "user": {
+                "id": user.id,
+                "name": user.name,
+                "email": user.email,
+                "diet": user.diet,
+                "city": user.city,
+                "budget": user.budget
+            },
+            "access_token": access_token,
+            "token_type": "bearer"
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except OperationalError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database connection unavailable."
+        )
 
     except SQLAlchemyError:
         db.rollback()
-
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Login failed due to a database error"
+            detail="Login failed due to a database error."
         )
-
-    return {
-        "message": "Login successful",
-        "user": {
-            "id": user.id,
-            "name": user.name,
-            "email": user.email,
-            "diet": user.diet,
-            "city": user.city,
-            "budget": user.budget
-        },
-        "access_token": access_token,
-        "token_type": "bearer"
-    }
 
 
 # ==========================================
@@ -339,21 +365,20 @@ def logout(
     db: Session = Depends(get_db)
 ):
 
-    current_user.token_hash = hash_token(
-        secrets.token_urlsafe(32)
-    )
-
     try:
+        current_user.token_hash = hash_token(
+            secrets.token_urlsafe(32)
+        )
+
         db.commit()
+
+        return {
+            "message": "Logout successful"
+        }
 
     except SQLAlchemyError:
         db.rollback()
-
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Logout failed"
+            detail="Logout failed due to a database error."
         )
-
-    return {
-        "message": "Logout successful"
-    }
