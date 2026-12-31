@@ -13,6 +13,27 @@ BASE_DIR = Path(__file__).resolve().parents[3]
 DISHES_FILE = BASE_DIR / "data" / "dishes.csv"
 
 
+# Convert CSV values into correct Python types
+def convert_dish_types(dish):
+    return {
+        "id": dish.get("id", ""),
+        "restaurant_id": dish.get("restaurant_id", ""),
+        "name": dish.get("name", ""),
+        "veg_type": dish.get("veg_type", "").strip().lower(),
+        "jain_friendly": dish.get("jain_friendly", "").strip().lower() == "true",
+        "spice_level": int(dish["spice_level"]) if dish.get("spice_level") else None,
+        "allergens": [
+            item.strip()
+            for item in dish.get("allergens", "").split(";")
+            if item.strip()
+        ],
+        "price": float(dish["price"]) if dish.get("price") else None,
+        "prep_minutes": int(dish["prep_minutes"]) if dish.get("prep_minutes") else None,
+        "rating": float(dish["rating"]) if dish.get("rating") else None
+    }
+
+
+# Load dishes dataset
 def load_dishes():
     if not DISHES_FILE.exists():
         raise HTTPException(
@@ -20,16 +41,28 @@ def load_dishes():
             detail="Dishes dataset not found"
         )
 
-    with open(
-        DISHES_FILE,
-        "r",
-        encoding="utf-8-sig",
-        newline=""
-    ) as file:
-        reader = csv.DictReader(file)
-        return list(reader)
+    try:
+        with open(
+            DISHES_FILE,
+            "r",
+            encoding="utf-8-sig",
+            newline=""
+        ) as file:
+            reader = csv.DictReader(file)
+
+            return [
+                convert_dish_types(dish)
+                for dish in reader
+            ]
+
+    except (ValueError, KeyError) as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Invalid dishes dataset: {str(error)}"
+        )
 
 
+# Get all dishes with optional filters
 @router.get("/")
 def get_dishes(
     search: str | None = None,
@@ -38,22 +71,31 @@ def get_dishes(
 ):
     dishes = load_dishes()
 
+    # Search by dish name or dish ID
     if search:
+        search = search.strip().lower()
+
         dishes = [
             dish for dish in dishes
-            if search.lower() in dish.get("name", "").lower()
+            if search in dish["name"].lower()
+            or search in dish["id"].lower()
         ]
 
+    # Filter by veg or nonveg
     if diet:
+        diet = diet.strip().lower()
+
         dishes = [
             dish for dish in dishes
-            if dish.get("veg_type", "").lower() == diet.lower()
+            if dish["veg_type"] == diet
         ]
 
+    # Filter by maximum price
     if max_price is not None:
         dishes = [
             dish for dish in dishes
-            if float(dish.get("price", 0)) <= max_price
+            if dish["price"] is not None
+            and dish["price"] <= max_price
         ]
 
     return {
@@ -62,13 +104,14 @@ def get_dishes(
     }
 
 
+# Get dishes belonging to a restaurant
 @router.get("/restaurant/{restaurant_id}")
 def get_restaurant_dishes(restaurant_id: str):
     dishes = load_dishes()
 
     filtered_dishes = [
         dish for dish in dishes
-        if dish.get("restaurant_id") == restaurant_id
+        if dish["restaurant_id"].lower() == restaurant_id.lower()
     ]
 
     return {
