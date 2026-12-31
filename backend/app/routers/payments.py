@@ -19,41 +19,40 @@ from backend.app.models.payment import Payment
 from backend.app.models.cart import CartItem
 
 
-# Load environment variables from project root
+# Environment configuration
 BASE_DIR = Path(__file__).resolve().parents[3]
-
-load_dotenv(BASE_DIR / ".env", override=True)
-
+load_dotenv(BASE_DIR / ".env")
 
 logger = logging.getLogger(__name__)
-
 
 router = APIRouter(
     prefix="/api/payments",
     tags=["Payments"]
 )
 
-
-# Razorpay credentials
 KEY_ID = os.getenv("RAZORPAY_KEY_ID")
 KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET")
 
-if not KEY_ID or not KEY_SECRET:
-    raise RuntimeError(
-        "Razorpay credentials are missing from the project .env file"
+client = None
+
+if KEY_ID and KEY_SECRET:
+    client = razorpay.Client(
+        auth=(KEY_ID, KEY_SECRET)
     )
 
-client = razorpay.Client(
-    auth=(KEY_ID, KEY_SECRET)
-)
+
+def get_razorpay_client():
+    if not client:
+        raise HTTPException(
+            status_code=503,
+            detail="Razorpay is not configured. Check backend environment variables."
+        )
+    return client
 
 
-# Authenticate customer
+# Authentication
 def get_current_user(
-    x_auth_token: str = Header(
-        ...,
-        alias="X-Auth-Token"
-    ),
+    x_auth_token: str = Header(..., alias="X-Auth-Token"),
     db: Session = Depends(get_db)
 ):
     token_hash = hashlib.sha256(
@@ -73,24 +72,26 @@ def get_current_user(
     return user
 
 
-# Payment verification request
+# Verification request
 class VerifyPaymentRequest(BaseModel):
     razorpay_order_id: str
     razorpay_payment_id: str
     razorpay_signature: str
 
 
-# Create Razorpay payment order
+# Create Razorpay order
 @router.post("/create/{order_id}")
 def create_payment(
     order_id: int,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
+    razorpay_client = get_razorpay_client()
+
     order = db.query(Order).filter(
         Order.id == order_id,
         Order.user_id == user.id
-    ).first()
+    ).with_for_update().first()
 
     if not order:
         raise HTTPException(
@@ -101,10 +102,9 @@ def create_payment(
     if order.status != "pending_payment":
         raise HTTPException(
             status_code=400,
-            detail="This order is not awaiting payment"
+            detail="Order is not awaiting payment"
         )
 
-    # Check whether this order has already been paid
     paid_payment = db.query(Payment).filter(
         Payment.order_id == order.id,
         Payment.status == "paid"
@@ -113,10 +113,9 @@ def create_payment(
     if paid_payment:
         raise HTTPException(
             status_code=400,
-            detail="This order has already been paid"
+            detail="Order has already been paid"
         )
 
-    # Reuse an existing pending Razorpay order
     existing_payment = db.query(Payment).filter(
         Payment.order_id == order.id,
         Payment.status == "created"
@@ -128,7 +127,6 @@ def create_payment(
             "payment_id": existing_payment.id,
             "razorpay_order_id": existing_payment.razorpay_order_id,
             "key_id": KEY_ID,
-            "razorpay_key_id": KEY_ID,  # Backward-compatible alias
             "amount": existing_payment.amount,
             "currency": existing_payment.currency
         }
@@ -142,7 +140,7 @@ def create_payment(
         )
 
     try:
-        razorpay_order = client.order.create({
+        razorpay_order = razorpay_client.order.create({
             "amount": amount_paise,
             "currency": "INR",
             "receipt": f"twiggy_order_{order.id}"
@@ -164,11 +162,10 @@ def create_payment(
         return {
             "message": "Payment order created successfully",
             "payment_id": payment.id,
-            "razorpay_order_id": razorpay_order["id"],
+            "razorpay_order_id": payment.razorpay_order_id,
             "key_id": KEY_ID,
-            "razorpay_key_id": KEY_ID,  # Backward-compatible alias
-            "amount": amount_paise,
-            "currency": "INR"
+            "amount": payment.amount,
+            "currency": payment.currency
         }
 
     except HTTPException:
@@ -177,11 +174,13 @@ def create_payment(
 
     except Exception as exc:
         db.rollback()
-        logger.exception("Razorpay order creation failed for order %s", order_id)
-        # Keep credentials and internal implementation details out of the response.
+        logger.exception(
+            "Razorpay order creation failed for order %s",
+            order_id
+        )
         raise HTTPException(
             status_code=502,
-            detail="Razorpay could not create the payment order. Check the backend log and Razorpay test/live keys."
+            detail="Unable to create Razorpay payment order. Check Razorpay credentials and backend logs."
         ) from exc
 
 
@@ -192,10 +191,12 @@ def verify_payment(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
+    razorpay_client = get_razorpay_client()
+
     payment = db.query(Payment).filter(
         Payment.razorpay_order_id == data.razorpay_order_id,
         Payment.user_id == user.id
-    ).first()
+    ).with_for_update().first()
 
     if not payment:
         raise HTTPException(
@@ -203,8 +204,13 @@ def verify_payment(
             detail="Payment record not found"
         )
 
-    # Prevent duplicate verification
     if payment.status == "paid":
+        if payment.razorpay_payment_id != data.razorpay_payment_id:
+            raise HTTPException(
+                status_code=409,
+                detail="This payment order has already been verified with another payment ID"
+            )
+
         return {
             "message": "Payment already verified",
             "payment_id": payment.id,
@@ -221,7 +227,7 @@ def verify_payment(
     order = db.query(Order).filter(
         Order.id == payment.order_id,
         Order.user_id == user.id
-    ).first()
+    ).with_for_update().first()
 
     if not order:
         raise HTTPException(
@@ -235,22 +241,86 @@ def verify_payment(
             detail="Order is not awaiting payment"
         )
 
+    # Verify Razorpay signature
     try:
-        # Verify signature using Razorpay SDK
-        client.utility.verify_payment_signature({
+        razorpay_client.utility.verify_payment_signature({
             "razorpay_order_id": data.razorpay_order_id,
             "razorpay_payment_id": data.razorpay_payment_id,
             "razorpay_signature": data.razorpay_signature
         })
 
-        # Update payment and order
+    except Exception as exc:
+        db.rollback()
+        logger.warning(
+            "Payment signature verification failed for order %s",
+            order.id
+        )
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid Razorpay payment signature"
+        ) from exc
+
+    # Fetch actual payment details from Razorpay
+    try:
+        razorpay_payment = razorpay_client.payment.fetch(
+            data.razorpay_payment_id
+        )
+
+    except Exception as exc:
+        db.rollback()
+        logger.exception(
+            "Could not fetch Razorpay payment %s",
+            data.razorpay_payment_id
+        )
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to retrieve payment details from Razorpay"
+        ) from exc
+
+    # Validate payment belongs to the correct Razorpay order
+    if razorpay_payment.get("order_id") != data.razorpay_order_id:
+        db.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail="Payment does not belong to this Razorpay order"
+        )
+
+    # Validate amount and currency
+    if int(razorpay_payment.get("amount", -1)) != payment.amount:
+        db.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail="Payment amount does not match the order"
+        )
+
+    if razorpay_payment.get("currency") != payment.currency:
+        db.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail="Payment currency does not match"
+        )
+
+    # Only captured payments can complete the order
+    if razorpay_payment.get("status") != "captured":
+        db.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Payment is not captured yet. "
+                "Current Razorpay status: "
+                + str(razorpay_payment.get("status"))
+            )
+        )
+
+    # Save successful payment
+    try:
         payment.razorpay_payment_id = data.razorpay_payment_id
+        payment.payment_method = razorpay_payment.get("method")
         payment.status = "paid"
 
         order.status = "placed"
 
-        # Remove only cart items that still match the paid order.
-        # Items changed or added after order creation are preserved.
+        # Clear only unchanged items from the original order
         for ordered_item in order.items:
             matching_item = db.query(CartItem).filter(
                 CartItem.user_id == user.id,
@@ -282,16 +352,16 @@ def verify_payment(
             "order_status": order.status
         }
 
-    except HTTPException:
+    except SQLAlchemyError as exc:
         db.rollback()
-        raise
-
-    except Exception:
-        db.rollback()
-        raise HTTPException(
-            status_code=400,
-            detail="Payment verification failed"
+        logger.exception(
+            "Database error while saving payment for order %s",
+            order.id
         )
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save payment confirmation"
+        ) from exc
 
 
 # Get payment details
@@ -319,5 +389,6 @@ def get_payment(
         "currency": payment.currency,
         "status": payment.status,
         "razorpay_order_id": payment.razorpay_order_id,
-        "razorpay_payment_id": payment.razorpay_payment_id
+        "razorpay_payment_id": payment.razorpay_payment_id,
+        "payment_method": payment.payment_method
     }
