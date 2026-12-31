@@ -17,11 +17,50 @@ router = APIRouter(
 )
 
 
-def authenticate(x_auth_token: str | None, db: Session):
+# Authenticate customer using existing cart authentication
+def authenticate(
+    x_auth_token: str | None,
+    db: Session
+):
     return get_current_user(x_auth_token, db)
 
 
-# Preview order before checkout
+# Standard order response
+def serialize_order(order: Order):
+    return {
+        "order_id": order.id,
+        "items": order.items,
+        "total_items": order.total_items,
+        "total_price": round(float(order.total_price), 2),
+        "status": order.status,
+        "created_at": order.created_at
+    }
+
+
+# Find an order belonging to the logged-in customer
+def get_customer_order(
+    order_id: int,
+    user_id: int,
+    db: Session
+):
+    order = db.query(Order).filter(
+        Order.id == order_id,
+        Order.user_id == user_id
+    ).first()
+
+    if not order:
+        raise HTTPException(
+            status_code=404,
+            detail="Order not found"
+        )
+
+    return order
+
+
+# --------------------------------------------------
+# 1. PREVIEW ORDER
+# --------------------------------------------------
+
 @router.get("/preview")
 def preview_order(
     x_auth_token: str | None = Header(
@@ -34,7 +73,7 @@ def preview_order(
 
     cart_items = db.query(CartItem).filter(
         CartItem.user_id == user_id
-    ).all()
+    ).order_by(CartItem.id.asc()).all()
 
     if not cart_items:
         raise HTTPException(
@@ -47,19 +86,28 @@ def preview_order(
         for item in cart_items
     ]
 
-    total_items = sum(item["quantity"] for item in items)
-    total_price = sum(item["item_total"] for item in items)
+    total_items = sum(
+        item["quantity"] for item in items
+    )
+
+    subtotal = round(
+        sum(item["item_total"] for item in items),
+        2
+    )
 
     return {
-        "message": "Order preview generated",
+        "message": "Order preview generated successfully",
         "items": items,
         "total_items": total_items,
-        "total_price": round(total_price, 2)
+        "subtotal": subtotal,
+        "total_price": subtotal
     }
 
 
-# Create a pending order
-# IMPORTANT: Cart is NOT cleared here.
+# --------------------------------------------------
+# 2. PLACE ORDER
+# --------------------------------------------------
+
 @router.post("/place")
 def place_order(
     x_auth_token: str | None = Header(
@@ -71,9 +119,11 @@ def place_order(
     user_id = authenticate(x_auth_token, db)
 
     try:
+        # Lock cart rows while creating the order
         cart_items = (
             db.query(CartItem)
             .filter(CartItem.user_id == user_id)
+            .order_by(CartItem.id.asc())
             .with_for_update()
             .all()
         )
@@ -81,22 +131,35 @@ def place_order(
         if not cart_items:
             raise HTTPException(
                 status_code=400,
-                detail="Cannot place an empty order"
+                detail="Cannot place an order with an empty cart"
             )
 
+        # Save a snapshot of cart items
         items = [
             serialize_cart_item(item)
             for item in cart_items
         ]
 
-        total_items = sum(item["quantity"] for item in items)
-        total_price = sum(item["item_total"] for item in items)
+        total_items = sum(
+            item["quantity"] for item in items
+        )
+
+        total_price = round(
+            sum(item["item_total"] for item in items),
+            2
+        )
+
+        if total_price <= 0:
+            raise HTTPException(
+                status_code=400,
+                detail="Order total must be greater than zero"
+            )
 
         order = Order(
             user_id=user_id,
             items=items,
             total_items=total_items,
-            total_price=round(total_price, 2),
+            total_price=total_price,
             status="pending_payment"
         )
 
@@ -105,11 +168,8 @@ def place_order(
         db.refresh(order)
 
         return {
-            "message": "Order created. Proceed to payment.",
-            "order_id": order.id,
-            "total_items": order.total_items,
-            "total_price": order.total_price,
-            "status": order.status
+            "message": "Order created successfully. Proceed to payment.",
+            **serialize_order(order)
         }
 
     except HTTPException:
@@ -118,13 +178,17 @@ def place_order(
 
     except SQLAlchemyError:
         db.rollback()
+
         raise HTTPException(
             status_code=500,
-            detail="Unable to create order"
+            detail="Database error while creating order"
         )
 
 
-# View customer order history
+# --------------------------------------------------
+# 3. CUSTOMER ORDER HISTORY
+# --------------------------------------------------
+
 @router.get("/history")
 def order_history(
     x_auth_token: str | None = Header(
@@ -135,30 +199,33 @@ def order_history(
 ):
     user_id = authenticate(x_auth_token, db)
 
-    orders = (
-        db.query(Order)
-        .filter(Order.user_id == user_id)
-        .order_by(Order.id.desc())
-        .all()
-    )
+    try:
+        orders = (
+            db.query(Order)
+            .filter(Order.user_id == user_id)
+            .order_by(Order.created_at.desc(), Order.id.desc())
+            .all()
+        )
 
-    return {
-        "count": len(orders),
-        "orders": [
-            {
-                "order_id": order.id,
-                "items": order.items,
-                "total_items": order.total_items,
-                "total_price": order.total_price,
-                "status": order.status,
-                "created_at": order.created_at
-            }
-            for order in orders
-        ]
-    }
+        return {
+            "count": len(orders),
+            "orders": [
+                serialize_order(order)
+                for order in orders
+            ]
+        }
+
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to retrieve order history"
+        )
 
 
-# Track a particular order
+# --------------------------------------------------
+# 4. TRACK ORDER
+# --------------------------------------------------
+
 @router.get("/{order_id}")
 def track_order(
     order_id: int,
@@ -170,28 +237,22 @@ def track_order(
 ):
     user_id = authenticate(x_auth_token, db)
 
-    order = db.query(Order).filter(
-        Order.id == order_id,
-        Order.user_id == user_id
-    ).first()
-
-    if not order:
-        raise HTTPException(
-            status_code=404,
-            detail="Order not found"
-        )
+    order = get_customer_order(
+        order_id,
+        user_id,
+        db
+    )
 
     return {
-        "order_id": order.id,
-        "items": order.items,
-        "total_items": order.total_items,
-        "total_price": order.total_price,
-        "status": order.status,
-        "created_at": order.created_at
+        "message": "Order details retrieved successfully",
+        **serialize_order(order)
     }
 
 
-# Cancel an unpaid or placed order
+# --------------------------------------------------
+# 5. CANCEL UNPAID ORDER
+# --------------------------------------------------
+
 @router.put("/{order_id}/cancel")
 def cancel_order(
     order_id: int,
@@ -203,36 +264,54 @@ def cancel_order(
 ):
     user_id = authenticate(x_auth_token, db)
 
-    order = db.query(Order).filter(
-        Order.id == order_id,
-        Order.user_id == user_id
-    ).first()
-
-    if not order:
-        raise HTTPException(
-            status_code=404,
-            detail="Order not found"
-        )
-
-    if order.status not in ("placed", "pending_payment"):
-        raise HTTPException(
-            status_code=400,
-            detail="This order cannot be cancelled"
-        )
-
     try:
+        order = (
+            db.query(Order)
+            .filter(
+                Order.id == order_id,
+                Order.user_id == user_id
+            )
+            .with_for_update()
+            .first()
+        )
+
+        if not order:
+            raise HTTPException(
+                status_code=404,
+                detail="Order not found"
+            )
+
+        # Paid orders need a refund workflow.
+        if order.status == "placed":
+            raise HTTPException(
+                status_code=400,
+                detail="Paid orders cannot be cancelled through this endpoint. Refund processing is required."
+            )
+
+        if order.status != "pending_payment":
+            raise HTTPException(
+                status_code=400,
+                detail="Only unpaid pending orders can be cancelled"
+            )
+
         order.status = "cancelled"
+
         db.commit()
         db.refresh(order)
 
         return {
-            "message": "Order cancelled successfully",
+            "message": "Unpaid order cancelled successfully",
             "order_id": order.id,
             "status": order.status
         }
 
+    except HTTPException:
+        db.rollback()
+        raise
+
     except SQLAlchemyError:
         db.rollback()
+
         raise HTTPException(
             status_code=500,
             detail="Unable to cancel order"
