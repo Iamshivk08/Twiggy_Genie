@@ -1,6 +1,13 @@
 # 🍃 Twiggy Genie
 
 ### AI-Powered Food Discovery & Delivery Ecosystem
+![Twiggy Genie](https://img.shields.io/badge/Project-Twiggy%20Genie-blue)
+![Frontend](https://img.shields.io/badge/Frontend-React%20%7C%20Vite-orange)
+![Backend](https://img.shields.io/badge/Backend-Python%20%7C%20FastAPI-green)
+![AI Integration](https://img.shields.io/badge/AI-Google%20Gemini-purple)
+![Database](https://img.shields.io/badge/Database-SQLite-blue)
+![Payment](https://img.shields.io/badge/Payment-Razorpay-2B84EA)
+![Deployment](https://img.shields.io/badge/Deployment-Vercel%20%7C%20Render-black)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Iamshivk08/Twiggy_Genie/main/twiggy-genie-showcase.png" width="100%" alt="Twiggy Genie Showcase">
