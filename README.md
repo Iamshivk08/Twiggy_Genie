@@ -21,15 +21,6 @@
   An intelligent food discovery and ordering platform combining AI assistance, personalized recommendations, restaurant discovery, cart management, and secure online payments.
 </p>
 
-<p align="center">
-  <a href="https://github.com/Iamshivk08/Twiggy_Genie">
-    <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository"/>
-  </a>
-  <img src="https://img.shields.io/badge/AI-Powered-16A34A?style=for-the-badge" alt="AI Powered"/>
-  <img src="https://img.shields.io/badge/Status-Active_Development-22C55E?style=for-the-badge" alt="Active Development"/>
-  <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="MIT License"/>
-</p>
-
 ---
 
 ## 🌿 About The Project
