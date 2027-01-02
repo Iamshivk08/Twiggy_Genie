@@ -9,6 +9,9 @@
 ![Payment](https://img.shields.io/badge/Payment-Razorpay-2B84EA)
 ![Deployment](https://img.shields.io/badge/Deployment-Vercel%20%7C%20Render-black)
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+![MCP](https://img.shields.io/badge/Protocol-Model%20Context%20Protocol-purple)
+![AI Tools](https://img.shields.io/badge/Integration-AI%20Tool%20Calling-blue)
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/Iamshivk08/Twiggy_Genie/main/twiggy-genie-showcase.png" width="100%" alt="Twiggy Genie Showcase">
 </p>
